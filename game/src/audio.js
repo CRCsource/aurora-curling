@@ -1,0 +1,68 @@
+// Aurora Curling — all sound is synthesised with WebAudio: stone rumble,
+// granite clacks, broom swishes and score chimes. No audio files.
+'use strict';
+AC.Audio = (() => {
+  let ctx = null, master = null, rumbleGain = null, rumbleFilter = null, muted = false;
+  function ensure() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ctx.destination);
+      // Looping filtered noise = stone-on-pebbled-ice rumble.
+      const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = buf.getChannelData(0); let last = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = last * 3.2; }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      rumbleFilter = ctx.createBiquadFilter(); rumbleFilter.type = 'lowpass'; rumbleFilter.frequency.value = 320;
+      rumbleGain = ctx.createGain(); rumbleGain.gain.value = 0;
+      src.connect(rumbleFilter).connect(rumbleGain).connect(master); src.start();
+    } catch (e) { return false; }
+    return true;
+  }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    if (!ensure()) return;
+    const t = ctx.currentTime + (delay || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noiseBurst(dur, freq, vol, q) {
+    if (!ensure()) return;
+    const len = Math.max(1, (ctx.sampleRate * dur) | 0);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+    const g = ctx.createGain(); g.gain.value = vol;
+    src.connect(f).connect(g).connect(master); src.start();
+  }
+  return {
+    unlock() { ensure(); },
+    toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.9; return muted; },
+    get muted() { return muted; },
+    // speed 0..650 -> rumble loudness/brightness; sweep adds a swish layer.
+    setRumble(speed, sweeping) {
+      if (!ctx || !rumbleGain) return;
+      const t = ctx.currentTime;
+      const v = AC.clamp(speed / 650, 0, 1);
+      rumbleGain.gain.setTargetAtTime(v * 0.5 + (sweeping ? 0.1 : 0), t, 0.08);
+      rumbleFilter.frequency.setTargetAtTime(240 + v * 900 + (sweeping ? 700 : 0), t, 0.08);
+    },
+    release() { tone(180, 0.18, 'triangle', 0.12, 90); noiseBurst(0.12, 900, 0.08, 0.8); },
+    clack(strength) {
+      const s = AC.clamp(strength, 0, 1);
+      tone(1350 + Math.random() * 500, 0.09, 'triangle', 0.05 + s * 0.22);
+      tone(2600 + Math.random() * 700, 0.05, 'sine', 0.03 + s * 0.1);
+      noiseBurst(0.05, 3200, 0.04 + s * 0.14, 2);
+    },
+    sweepTick() { noiseBurst(0.09, 1700 + Math.random() * 600, 0.045, 0.7); },
+    ui() { tone(660, 0.08, 'sine', 0.08); },
+    score(n) { [523, 659, 784, 1047].slice(0, 2 + Math.min(2, n)).forEach((f, i) => tone(f, 0.5, 'sine', 0.12, null, i * 0.11)); },
+    blank() { tone(392, 0.4, 'sine', 0.1); tone(330, 0.55, 'sine', 0.1, null, 0.16); },
+    win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.7, 'triangle', 0.13, null, i * 0.14)); },
+  };
+})();
