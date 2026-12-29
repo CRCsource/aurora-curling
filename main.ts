@@ -1,12 +1,14 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// Aurora Curling — Night Sheet, a best-game-01 entry (Node 22, standard library only): the game
+// is this directory's game/ folder, plain static files a desktop browser loads offline
+// (game/index.html and its ES modules, no library and no network request), and this program hands
+// it in. It copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
+// The game itself is a complete four-end curling match on an aurora-lit night sheet: you throw
+// against an AI skip, call weight and line with a drag aim, sweep to carry a stone farther and
+// straighter, and score by real curling rules — only the team closest to the button counts, one
+// point per stone inside the opponent's best, with the hammer (last stone) passing to the team
+// that did not score. Title, end-by-end scoreboard, and a final result screen round it out;
+// everything renders on canvas with synthesized sound, fully offline.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -43,6 +45,7 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  console.log('Aurora Curling — Night Sheet: dossier written, sheet is ready.');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
