@@ -70,5 +70,24 @@ AC.Audio = (() => {
     fgzWarn() { tone(196, 0.28, 'square', 0.07); tone(185, 0.36, 'square', 0.07, null, 0.16); },
     medal() { [1047, 1319, 1568].forEach((f, i) => tone(f, 0.4, 'triangle', 0.1, null, i * 0.08)); },
     replay() { noiseBurst(0.35, 700, 0.07, 0.6); tone(440, 0.3, 'sine', 0.05, 880); },
+    cheer(big) {
+      if (!ensure()) return;
+      const dur = big ? 1.6 : 0.9;
+      const len = Math.max(1, (ctx.sampleRate * dur) | 0);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.06 * w) / 1.06;
+        const env = Math.sin(Math.PI * Math.min(1, i / len));
+        d[i] = last * 2.6 * env * env;
+      }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.45;
+      const g = ctx.createGain(); g.gain.value = big ? 0.5 : 0.32;
+      src.connect(f).connect(g).connect(master); src.start();
+      for (let i = 0; i < (big ? 7 : 4); i++)
+        tone(700 + Math.random() * 700, 0.16, 'sine', 0.035, 1100 + Math.random() * 500, Math.random() * 0.35);
+    },
   };
 })();

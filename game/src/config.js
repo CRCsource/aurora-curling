@@ -47,3 +47,45 @@ AC.inFreeGuardZone = (s) => !s.out && s.x > AC.HOG_FAR && s.x < AC.HOUSE.x &&
   AC.dist(s.x, s.y, AC.HOUSE.x, AC.HOUSE.y) > AC.HOUSE.r + AC.STONE_R;
 // Metres from the button (the 12-foot house is 3.66 m across).
 AC.metres = (px) => (px / (AC.HOUSE.r * 2 / 3.66)).toFixed(2);
+AC.OPPONENTS = [
+  { name: 'FROST CLUB', short: 'FRO', difficulty: 'club', title: 'Quarter-final · the local club skip' },
+  { name: 'EMBER PROS', short: 'EMB', difficulty: 'pro', title: 'Semi-final · tour regulars' },
+  { name: 'AURORA MASTERS', short: 'MST', difficulty: 'master', title: 'The final · reigning champions' },
+];
+AC.CHALLENGES = [
+  { id: 'draw', name: 'DRAW TO THE BUTTON', kind: 'draw', stones: 1,
+    goal: 'Draw inside Ember\'s shot stone — closest to the button wins 3 stars.' },
+  { id: 'takeout', name: 'TAKEOUT ARTIST', kind: 'takeout', stones: 1,
+    goal: 'Remove Ember\'s shot stone from the house and stay in for 3 stars.' },
+  { id: 'guard', name: 'GUARD THE HOUSE', kind: 'guard', stones: 1,
+    goal: 'Park a centre guard in the free guard zone to shield your shot stone.' },
+  { id: 'freeze', name: 'FREEZE FRAME', kind: 'freeze', stones: 1,
+    goal: 'Freeze tight against the front of Ember\'s shot stone — touching is 3 stars.' },
+];
+AC.hashSeed = (str) => {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+};
+AC.rng = (seed) => {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+AC.todayKey = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+AC.TUTORIAL = [
+  { title: 'THE HOUSE', spot: [1034, 416, 168], lines: ['Stones closest to the button score. The gold-ringed stones are counting right now.', 'The hammer team throws last — a big advantage, so it passes to whoever did not score.'] },
+  { title: 'AIM & CALL THE SHOT', spot: [700, 416, 120], lines: ['Move the mouse or drag a finger: the dotted line previews the real physics, curl included.', 'Keys 1-4 call draw / guard / takeout / freeze and preset the aim. Fine-tune, then deliver.'] },
+  { title: 'POWER & CURL', spot: [152, 416, 74], lines: ['Wheel, arrow keys or drag distance set power — the white tick is draw weight to the button.', 'A / D sets curl. Spin breaks late as the stone slows, so aim wide of the target.'] },
+  { title: 'SWEEP TO BEND THE LINE', spot: [900, 470, 110], lines: ['While your stone slides, scrub in front of it (or hold S). Sweeping cuts friction and', 'straightens the curl — watch the glowing brush trail carry the stone further.'] },
+  { title: 'GUARDS, FGZ & WINNING', spot: [846, 416, 96], lines: ['Guards shield the house. In the first 4 stones, gold-zone guards cannot be removed (FGZ).', 'Four ends, six stones each. Win the Championship ladder, challenges and the Daily sheet!'] },
+];
