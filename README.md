@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/CRCsource/aurora-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![reward](https://make.fun/badge/best-curling-game-20261228-2125/CRCsource/aurora-curling/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 
-**Aurora Curling — Aurora Cup** is a complete top-down curling game in a floodlit arena under the northern lights: a bouncing crowd in the stands, aurora curtains over the boards, and a broadcast scoreboard that never lets go of the end, the hammer or the score. Four ends, six stones per team per end, real curl that breaks late as the stone dies, sweeping that visibly bends the line and leaves a glowing brush trail on the pebbled ice, and an AI skip that reads the house and simulates the same physics you throw on before calling its shot.
+**Aurora Curling** — *Draw. Sweep. Steal the end.* A complete top-down curling game on glassy night ice under the northern lights, their reflection streaking the sheet. Press **PLAY** (or Enter) and you are throwing in seconds: every turn opens with a sensible called shot already aimed, a flowing preview line, and a live **PROJECTED** verdict — shot stone, in the house, guard up, or out. Four ends, six stones per team, real curl that breaks late as the stone dies, sweeping that visibly bends the line and frosts the ice behind the broom, granite clacks with slow-motion impact, and an AI skip that simulates the same physics you throw on before calling its shot.
 
 ## Screenshots
 
@@ -23,10 +23,10 @@
 ## Highlights
 
 - **Real curling rules**: hog-line removal, back-line and side-line outs, closest-stone scoring, blank ends, hammer to the team that did not score, extra end on a tie — plus the **4-stone free guard zone**: remove a protected guard early and the sheet is restored, shooter off.
-- **Called shots**: press `1`–`4` to call draw / guard / takeout / freeze. A target ring marks the call, the aim is preset from a physics search, and making the call earns a medal.
-- **Honest physics**: ice friction, spin curl that grows as the stone slows, elastic granite collisions — the dotted aim preview simulates exactly that physics, and a dashed line shows where hard sweeping would carry the same stone.
-- **Sweeping that matters**: scrub the mouse or finger in front of the stone (or hold `S` / the SWEEP button) to cut friction and straighten the curl; the broom leaves a glowing brush trail and ice spray.
-- **Broadcast presentation**: follow-cam that zooms into the house as the stone arrives, a live house-cam loupe, slow-motion impact rings on hard collisions, crowd surges and confetti on big ends, end-of-end measurement arcs in metres, and a compact title screen that never covers the sheet.
+- **Called shots, pre-aimed**: every human turn opens with a sensible call already aimed from a physics search — draw, or takeout when Ember counts. Press `1`–`4` to change the call; making it earns a medal. The flowing preview and **PROJECTED** pill tell you exactly where the stone finishes before you throw.
+- **Honest physics**: ice friction, spin curl that grows as the stone slows, elastic granite collisions — the aim preview simulates exactly that physics, and a dashed line shows where hard sweeping would carry the same stone.
+- **Sweeping that matters**: scrub the mouse or finger in front of the stone (or hold `S` / the SWEEP button) to cut friction and straighten the curl; the broom frosts a bright trail into the ice, the stone glows as the ice warms, and speed streaks sell the weight.
+- **Broadcast presentation**: follow-cam that zooms into the house, a live house-cam loupe, slow-motion impact with camera shake on hard collisions, measurement arcs in metres, and a clean arena look — aurora reflected in the ice, granite stones with raised handles, no clutter between you and the house.
 - **An AI skip with a plan**: opponents evaluate draws, guards, freezes and takeouts by simulating deliveries on the real ice, respect the free guard zone, and sweep their own stones.
 - **Medals, stars, replay**: six medals (pin drop, clean hit, called it, big end, night steal, aurora crown), 1–3 star ratings, and `P` for an instant replay of the last delivery.
 - **Touch and mouse**: drag to aim and set power, tap DELIVER, scrub to sweep — plus synthesised WebAudio (stone rumble, granite clacks, broom swishes, crowd cheers, score chimes). Zero audio files, zero network requests.

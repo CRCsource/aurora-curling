@@ -3,6 +3,7 @@
 'use strict';
 AC.Audio = (() => {
   let ctx = null, master = null, rumbleGain = null, rumbleFilter = null, muted = false;
+  let sweepGain = null, padStarted = false;
   function ensure() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
     try {
@@ -16,8 +17,35 @@ AC.Audio = (() => {
       rumbleFilter = ctx.createBiquadFilter(); rumbleFilter.type = 'lowpass'; rumbleFilter.frequency.value = 320;
       rumbleGain = ctx.createGain(); rumbleGain.gain.value = 0;
       src.connect(rumbleFilter).connect(rumbleGain).connect(master); src.start();
+      const sweepSrc = ctx.createBufferSource(); sweepSrc.buffer = buf; sweepSrc.loop = true;
+      sweepSrc.playbackRate.value = 1.7;
+      const sweepFilter = ctx.createBiquadFilter();
+      sweepFilter.type = 'bandpass'; sweepFilter.frequency.value = 2100; sweepFilter.Q.value = 0.6;
+      sweepGain = ctx.createGain(); sweepGain.gain.value = 0;
+      sweepSrc.connect(sweepFilter).connect(sweepGain).connect(master); sweepSrc.start();
+      startArenaPad();
     } catch (e) { return false; }
     return true;
+  }
+  function startArenaPad() {
+    if (padStarted || !ctx) return;
+    padStarted = true;
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0;
+    padGain.gain.linearRampToValueAtTime(0.028, ctx.currentTime + 3.5);
+    const padFilter = ctx.createBiquadFilter();
+    padFilter.type = 'lowpass'; padFilter.frequency.value = 720;
+    padFilter.connect(padGain).connect(master);
+    for (const [freq, detune] of [[110, 0], [164.8, 4], [220, -5], [329.6, 3]]) {
+      const o = ctx.createOscillator();
+      o.type = 'sine'; o.frequency.value = freq; o.detune.value = detune;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.05 + freq / 4000;
+      const lfoGain = ctx.createGain(); lfoGain.gain.value = 2.2;
+      lfo.connect(lfoGain).connect(o.detune);
+      o.connect(padFilter);
+      o.start(); lfo.start();
+    }
   }
   function tone(freq, dur, type, vol, slideTo, delay) {
     if (!ensure()) return;
@@ -49,12 +77,18 @@ AC.Audio = (() => {
       if (!ctx || !rumbleGain) return;
       const t = ctx.currentTime;
       const v = AC.clamp(speed / 650, 0, 1);
-      rumbleGain.gain.setTargetAtTime(v * 0.5 + (sweeping ? 0.1 : 0), t, 0.08);
-      rumbleFilter.frequency.setTargetAtTime(240 + v * 900 + (sweeping ? 700 : 0), t, 0.08);
+      rumbleGain.gain.setTargetAtTime(v * 0.5 + (sweeping ? 0.06 : 0), t, 0.08);
+      rumbleFilter.frequency.setTargetAtTime(240 + v * 900 + (sweeping ? 500 : 0), t, 0.08);
+      if (sweepGain) sweepGain.gain.setTargetAtTime(sweeping && v > 0.02 ? 0.11 : 0, t, 0.06);
     },
-    release() { tone(180, 0.18, 'triangle', 0.12, 90); noiseBurst(0.12, 900, 0.08, 0.8); },
+    release() {
+      tone(180, 0.18, 'triangle', 0.12, 90);
+      noiseBurst(0.3, 650, 0.09, 0.6);
+      noiseBurst(0.12, 1400, 0.06, 0.9);
+    },
     clack(strength) {
       const s = AC.clamp(strength, 0, 1);
+      tone(210 + s * 90, 0.16, 'sine', 0.06 + s * 0.2, 120);
       tone(1350 + Math.random() * 500, 0.09, 'triangle', 0.05 + s * 0.22);
       tone(2600 + Math.random() * 700, 0.05, 'sine', 0.03 + s * 0.1);
       noiseBurst(0.05, 3200, 0.04 + s * 0.14, 2);

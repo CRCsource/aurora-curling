@@ -9,16 +9,16 @@ AC.Shots = (() => {
   }
   function brushTrail(game, x0, y0, x1, y1, amp) {
     const now = performance.now();
-    const n = 52;
+    const n = 64;
     for (let i = 0; i <= n; i++) {
       const f = i / n;
       const x = AC.lerp(x0, x1, f);
-      const y = AC.lerp(y0, y1, f) + Math.sin(f * 30) * (amp || 26) * (1 - f * 0.35);
+      const y = AC.lerp(y0, y1, f) + Math.sin(f * 34) * (amp || 15) * 0.5 * (1 - f * 0.3);
       game.trail.push({ x, y, t: now - (1 - f) * 2400, power: 0.55 + f * 0.45, brk: i === 0 });
     }
   }
   function confetti(game, x, y, n) {
-    const cols = ['#ffd94d', '#0fbfae', '#f0643c', '#7ee8fa', '#ff8fab', '#b78cff'];
+    const cols = ['#ffd94d', '#2fe6c8', '#7ee8fa', '#eaf7ff', '#f0643c'];
     for (let i = 0; i < n; i++) {
       game.particles.push({
         x: x + (Math.random() - 0.5) * 420, y: y + (Math.random() - 0.5) * 190,
@@ -52,7 +52,7 @@ AC.Shots = (() => {
     midEnd(game);
     game.thrownInEnd = 2;
     game.state = 'title';
-    brushTrail(game, 520, AC.CY + 96, 924, AC.CY + 54, 14);
+    brushTrail(game, 520, AC.CY + 96, 924, AC.CY + 54, 10);
     game.broom = { visible: true, x: 936, y: AC.CY + 48, angle: 0.1, power: 0.92, team: 0 };
   }
   function stage(game, name, hooks) {
@@ -64,9 +64,7 @@ AC.Shots = (() => {
       game.difficulty = 'pro';
       game.progress.unlocked = Math.max(game.progress.unlocked, 1);
       game.progress.challengeStars = { draw: 3, takeout: 2, ...(game.progress.challengeStars || {}) };
-      game.excite = 1;
-      confetti(game, 900, 300, 46);
-      hooks.banner('🏆 AURORA CUP — Championship semi-final, live!', 60000);
+      game.excite = 0.55;
       hooks.setButtons();
       return;
     }
@@ -78,10 +76,10 @@ AC.Shots = (() => {
       game.difficulty = 'master';
       game.state = 'aim'; game.turn = 0; game.hammer = 1;
       game.thrownInEnd = 2;
-      game.objective = '🏆 THE FINAL vs AURORA MASTERS — Called DRAW, Aurora to throw 🔨';
+      game.objective = '🏆 THE FINAL — Called DRAW, Aurora to throw 🔨';
       game.called = { kind: 'draw', tx: AC.HOUSE.x - 24, ty: AC.CY + 64, targetId: null };
       game.aim = { angle: 0.045, power: AC.DRAW_SPEED * 0.99, spin: 0.2 };
-      brushTrail(game, 500, AC.CY - 122, 884, AC.CY - 98, 17);
+      brushTrail(game, 500, AC.CY - 122, 884, AC.CY - 98, 11);
       game.broom.visible = false;
       hooks.setButtons();
       return;
@@ -102,10 +100,9 @@ AC.Shots = (() => {
       game.excite = 0.9;
       game.cam = { x: 728, y: 416, zoom: 1.16 };
       AC.Input.state.keys.add('s');
-      brushTrail(game, 560, AC.CY + 104, 884, AC.CY + 36, 14);
+      brushTrail(game, 560, AC.CY + 104, 884, AC.CY + 36, 10);
       game.broom = { visible: true, x: 944, y: AC.CY + 16, angle: -0.1, power: 0.96, team: 0 };
       game.rings.push({ x: 918, y: AC.CY + 30, t: performance.now() - 180, color: '#ffd94d' });
-      confetti(game, 1020, 300, 22);
       hooks.banner('Sweeping bends the line — Aurora drawing for two!', 60000);
       hooks.setButtons();
       return;
@@ -130,10 +127,9 @@ AC.Shots = (() => {
       };
       game.state = 'challengeEnd';
       game.excite = 1;
-      brushTrail(game, 540, AC.CY + 172, 962, AC.CY + 84, 16);
+      brushTrail(game, 540, AC.CY + 172, 962, AC.CY + 84, 10);
       game.broom = { visible: true, x: 974, y: AC.CY + 76, angle: -0.16, power: 0.8, team: 0 };
-      confetti(game, AC.HOUSE.x, 320, 80);
-      hooks.banner('🎯 Skill Challenge complete — ★★★', 60000);
+      confetti(game, AC.HOUSE.x, 320, 44);
       hooks.setButtons();
       return;
     }

@@ -2,7 +2,7 @@
 AC.Render = (() => {
   const S = AC.SHEET, R = AC.STONE_R, RV = R * 1.18;
   let iceCanvas = null, stars = [], crowd = [];
-  const CROWD_COLS = ['#ffd94d', '#0fbfae', '#f0643c', '#7ee8fa', '#eaf7ff', '#b78cff', '#ff8fab', '#8ff5d2', '#f4a259', '#5b8e7d'];
+  const CROWD_COLS = ['#274b6e', '#1d5c63', '#5c4038', '#33506e', '#486581', '#3d4a6b', '#54455e', '#2c5c50', '#5e5138', '#40586b'];
   function roundRect(c, x, y, w, h, r) {
     c.beginPath();
     c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
@@ -13,23 +13,52 @@ AC.Render = (() => {
     c.fillStyle = color; c.textAlign = align || 'left'; c.textBaseline = 'middle';
     c.fillText(str, x, y);
   }
+  function drawAuroraReflection(c) {
+    c.save();
+    c.globalCompositeOperation = 'overlay';
+    const streaks = [
+      ['rgba(20,220,190,', 150, 300], ['rgba(70,150,255,', 420, 380],
+      ['rgba(150,90,255,', 700, 320], ['rgba(20,220,190,', 950, 360],
+    ];
+    for (const [col, x0, len] of streaks) {
+      for (let i = 0; i < 22; i++) {
+        const x = x0 + i * 9 + Math.sin(i * 1.7) * 14;
+        const g = c.createLinearGradient(x, S.y, x, S.y + S.h);
+        g.addColorStop(0, col + '0)');
+        g.addColorStop(0.42, col + (0.16 + 0.18 * Math.sin(i * 2.3) ** 2).toFixed(3) + ')');
+        g.addColorStop(1, col + '0)');
+        c.fillStyle = g;
+        c.fillRect(x, S.y + 20, 5, len + Math.sin(i * 3.1) * 60);
+      }
+    }
+    c.restore();
+  }
+  function drawGlassSheen(c) {
+    c.save();
+    const g = c.createLinearGradient(S.x, S.y, S.x + S.w * 0.75, S.y + S.h);
+    g.addColorStop(0, 'rgba(255,255,255,.34)');
+    g.addColorStop(0.24, 'rgba(255,255,255,.05)');
+    g.addColorStop(0.42, 'rgba(255,255,255,.2)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.beginPath();
+    c.moveTo(S.x, S.y);
+    c.lineTo(S.x + S.w * 0.62, S.y);
+    c.lineTo(S.x + S.w * 0.3, S.y + S.h);
+    c.lineTo(S.x, S.y + S.h);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
   function buildIce() {
     iceCanvas = document.createElement('canvas');
     iceCanvas.width = AC.W; iceCanvas.height = AC.H;
     const c = iceCanvas.getContext('2d');
     const sky = c.createLinearGradient(0, 0, 0, AC.H);
-    sky.addColorStop(0, '#040b1e'); sky.addColorStop(0.35, '#0a1e42'); sky.addColorStop(0.72, '#081831'); sky.addColorStop(1, '#030a18');
+    sky.addColorStop(0, '#030914'); sky.addColorStop(0.4, '#071630'); sky.addColorStop(0.75, '#051222'); sky.addColorStop(1, '#020710');
     c.fillStyle = sky; c.fillRect(0, 0, AC.W, AC.H);
     stars = [];
-    for (let i = 0; i < 340; i++) stars.push({ x: Math.random() * AC.W, y: Math.random() * 300, r: Math.random() * 1.5 + 0.3, tw: Math.random() * 6.28 });
-    for (let i = 0; i < 120; i++) stars.push({ x: Math.random() * AC.W, y: 620 + Math.random() * 180, r: Math.random() * 1.2 + 0.3, tw: Math.random() * 6.28 });
-    const moon = c.createRadialGradient(1178, 52, 4, 1178, 52, 58);
-    moon.addColorStop(0, 'rgba(240,248,255,.95)'); moon.addColorStop(0.28, 'rgba(210,230,250,.55)'); moon.addColorStop(1, 'rgba(210,230,250,0)');
-    c.fillStyle = moon; c.beginPath(); c.arc(1178, 52, 58, 0, 6.29); c.fill();
-    c.fillStyle = '#eef6fd'; c.beginPath(); c.arc(1178, 52, 17, 0, 6.29); c.fill();
-    c.fillStyle = 'rgba(170,195,220,.5)';
-    c.beginPath(); c.arc(1171, 46, 4, 0, 6.29); c.fill();
-    c.beginPath(); c.arc(1185, 59, 3, 0, 6.29); c.fill();
+    for (let i = 0; i < 170; i++) stars.push({ x: Math.random() * AC.W, y: Math.random() * 150, r: Math.random() * 1.2 + 0.3, tw: Math.random() * 6.28 });
     drawStandsBase(c);
     c.save();
     c.shadowColor = 'rgba(0,0,0,.75)'; c.shadowBlur = 40; c.shadowOffsetY = 14;
@@ -37,61 +66,37 @@ AC.Render = (() => {
     roundRect(c, S.x - 14, S.y - 14, S.w + 28, S.h + 28, 20); c.fill();
     c.restore();
     const ice = c.createLinearGradient(S.x, S.y, S.x + S.w, S.y + S.h);
-    ice.addColorStop(0, '#bfe0f2'); ice.addColorStop(0.28, '#e6f5fb'); ice.addColorStop(0.55, '#cfeaf7');
-    ice.addColorStop(0.8, '#eaf7fd'); ice.addColorStop(1, '#b9dcee');
+    ice.addColorStop(0, '#c9e4f2'); ice.addColorStop(0.3, '#eef8fc'); ice.addColorStop(0.58, '#d9edf7');
+    ice.addColorStop(0.82, '#f2fafd'); ice.addColorStop(1, '#c4dfef');
     c.fillStyle = ice;
     roundRect(c, S.x, S.y, S.w, S.h, 12); c.fill();
     c.save();
     roundRect(c, S.x, S.y, S.w, S.h, 12); c.clip();
-    for (let i = 0; i < 16; i++) {
-      if (i % 2) continue;
-      c.fillStyle = 'rgba(70,150,205,.10)';
-      c.fillRect(S.x + i * S.w / 16, S.y, S.w / 16, S.h);
-    }
-    const pool = c.createRadialGradient(AC.HOUSE.x, AC.CY, 30, AC.HOUSE.x, AC.CY, 430);
-    pool.addColorStop(0, 'rgba(255,255,255,.42)'); pool.addColorStop(1, 'rgba(255,255,255,0)');
+    const pool = c.createRadialGradient(AC.HOUSE.x, AC.CY, 30, AC.HOUSE.x, AC.CY, 460);
+    pool.addColorStop(0, 'rgba(255,255,255,.5)'); pool.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = pool; c.fillRect(S.x, S.y, S.w, S.h);
-    const pool2 = c.createRadialGradient(330, AC.CY, 20, 330, AC.CY, 360);
-    pool2.addColorStop(0, 'rgba(255,255,255,.30)'); pool2.addColorStop(1, 'rgba(255,255,255,0)');
+    const pool2 = c.createRadialGradient(300, AC.CY, 20, 300, AC.CY, 380);
+    pool2.addColorStop(0, 'rgba(255,255,255,.34)'); pool2.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = pool2; c.fillRect(S.x, S.y, S.w, S.h);
-    for (let i = 0; i < 26; i++) {
+    drawAuroraReflection(c);
+    drawGlassSheen(c);
+    for (let i = 0; i < 3400; i++) {
       const x = S.x + Math.random() * S.w, y = S.y + Math.random() * S.h;
-      const g = c.createRadialGradient(x, y, 2, x, y, 40 + Math.random() * 90);
-      g.addColorStop(0, Math.random() < 0.5 ? 'rgba(255,255,255,.16)' : 'rgba(90,170,220,.13)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, 130, 0, 6.29); c.fill();
+      c.fillStyle = Math.random() < 0.55 ? 'rgba(255,255,255,.2)' : 'rgba(90,155,195,.14)';
+      c.beginPath(); c.arc(x, y, Math.random() * 1.3 + 0.4, 0, 6.29); c.fill();
+    }
+    for (let i = 0; i < 90; i++) {
+      const x = S.x + Math.random() * S.w, y = S.y + Math.random() * S.h;
+      const a = (Math.random() - 0.5) * 0.5, l = 40 + Math.random() * 170;
+      c.strokeStyle = 'rgba(255,255,255,.16)';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l * 0.22); c.stroke();
     }
     c.save();
-    c.globalCompositeOperation = 'overlay';
-    for (let b = 0; b < 4; b++) {
-      c.beginPath();
-      for (let x = S.x; x <= S.x + S.w; x += 30) {
-        const y = S.y + 60 + b * 110 + Math.sin(x * 0.006 + b * 2.2) * 34;
-        x === S.x ? c.moveTo(x, y) : c.lineTo(x, y);
-      }
-      c.strokeStyle = b % 2 ? 'rgba(120,90,255,.55)' : 'rgba(20,220,190,.6)';
-      c.lineWidth = 26; c.lineCap = 'round'; c.stroke();
-    }
-    c.restore();
-    for (let i = 0; i < 11000; i++) {
-      const x = S.x + Math.random() * S.w, y = S.y + Math.random() * S.h;
-      c.fillStyle = Math.random() < 0.55 ? 'rgba(255,255,255,.34)' : 'rgba(90,155,195,.26)';
-      c.beginPath(); c.arc(x, y, Math.random() * 1.7 + 0.4, 0, 6.29); c.fill();
-    }
-    for (let i = 0; i < 210; i++) {
-      const x = S.x + Math.random() * S.w, y = S.y + Math.random() * S.h;
-      const a = (Math.random() - 0.5) * 0.7, l = 30 + Math.random() * 150;
-      c.strokeStyle = Math.random() < 0.6 ? 'rgba(255,255,255,.30)' : 'rgba(110,175,215,.28)';
-      c.lineWidth = Math.random() < 0.2 ? 2 : 1;
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l * 0.3); c.stroke();
-    }
-    c.save();
-    c.globalAlpha = 0.13;
-    c.strokeStyle = '#0b5e8c'; c.lineWidth = 5;
-    c.beginPath(); c.arc(470, AC.CY, 92, 0, 6.29); c.stroke();
-    c.beginPath(); c.arc(470, AC.CY, 62, 0, 6.29); c.stroke();
-    text(c, 'AURORA', 470, AC.CY - 14, 30, '#0b5e8c', 'center', 900);
-    text(c, 'CUP', 470, AC.CY + 20, 30, '#0b5e8c', 'center', 900);
+    c.globalAlpha = 0.07;
+    c.strokeStyle = '#0b5e8c'; c.lineWidth = 4;
+    c.beginPath(); c.arc(452, AC.CY, 84, 0, 6.29); c.stroke();
+    text(c, 'AURORA CUP', 452, AC.CY, 25, '#0b5e8c', 'center', 900);
     c.restore();
     drawHouse(c);
     drawLines(c);
@@ -110,10 +115,9 @@ AC.Render = (() => {
           r: 2.6 + Math.random() * 2.2, col: CROWD_COLS[(Math.random() * CROWD_COLS.length) | 0],
           ph: Math.random() * 6.28, skin: ['#f2c9a0', '#c98d64', '#8a5a3b', '#ffe0bd'][(Math.random() * 4) | 0] });
     };
-    addCrowd(46, 116, 1234, 146, 620);
-    addCrowd(6, 180, 40, 652, 210);
-    addCrowd(1240, 180, 1274, 652, 210);
-    addCrowd(46, 686, 1234, 706, 260);
+    addCrowd(46, 118, 1234, 144, 430);
+    addCrowd(8, 190, 38, 644, 110);
+    addCrowd(1242, 190, 1272, 644, 110);
   }
   function drawStandsBase(c) {
     const tier = (x, y, w, h) => {
@@ -133,43 +137,38 @@ AC.Render = (() => {
     c.fillRect(1277, 172, 3, 488);
   }
   function drawBoards(c) {
-    const ads = [
-      ['AURORA CUP', '#06283d', '#ffd94d'], ['NIGHT SHEET', '#0fbfae', '#04222b'],
-      ['SWEEP HARD', '#f0643c', '#ffffff'], ['HURRY HARD!', '#123a6e', '#7ee8fa'],
-      ['AURORA CUP', '#7b2d8b', '#ffffff'], ['DRAW WEIGHT', '#0a4d68', '#bff3ff'],
-      ['THE BUTTON', '#b8860b', '#1c1400'], ['AURORA CUP', '#06283d', '#ffd94d'],
-    ];
-    const bw = 1204 / ads.length;
-    ads.forEach(([label, bg, fg], i) => {
-      const x = 38 + i * bw;
-      c.fillStyle = bg; c.fillRect(x, 150, bw - 3, 20);
-      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.strokeRect(x, 150, bw - 3, 20);
-      text(c, label, x + bw / 2, 160.5, 14, fg, 'center', 900);
-      c.fillStyle = bg; c.fillRect(x, 662, bw - 3, 20);
-      c.strokeRect(x, 662, bw - 3, 20);
-      text(c, label, x + bw / 2, 672.5, 14, fg, 'center', 900);
-    });
+    for (const y of [150, 662]) {
+      const g = c.createLinearGradient(38, y, 1242, y);
+      g.addColorStop(0, '#07263e'); g.addColorStop(0.5, '#0a3a56'); g.addColorStop(1, '#07263e');
+      c.fillStyle = g; c.fillRect(38, y, 1204, 20);
+      c.fillStyle = 'rgba(126,232,250,.55)'; c.fillRect(38, y, 1204, 1.6);
+      c.fillStyle = 'rgba(126,232,250,.25)'; c.fillRect(38, y + 18.4, 1204, 1.6);
+      for (let i = 0; i < 4; i++)
+        text(c, 'A U R O R A   C U P', 190 + i * 300, y + 10.5, 12.5,
+          i % 2 ? 'rgba(190,235,250,.75)' : 'rgba(255,217,77,.85)', 'center', 800);
+    }
   }
   function drawHouse(c) {
     const { x, y, r } = AC.HOUSE;
     c.save();
     c.beginPath(); c.arc(x + 5, y + 8, r + 4, 0, 6.29);
     c.fillStyle = 'rgba(15,60,95,.28)'; c.fill();
-    const rings = [[r, '#0d5f96'], [r * 0.66, '#f7fbfd'], [r * 0.40, '#e04426'], [r * 0.155, '#f7fbfd']];
-    for (const [rr, col] of rings) {
-      const g = c.createRadialGradient(x - rr * 0.4, y - rr * 0.45, rr * 0.15, x, y, rr);
-      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, col); g.addColorStop(1, col);
+    const rings = [[r, '#0a4d7e', '#1283c4'], [r * 0.66, '#eef6fa', '#ffffff'],
+      [r * 0.40, '#c9331c', '#ef5a36'], [r * 0.155, '#eef6fa', '#ffffff']];
+    for (const [rr, deep, lite] of rings) {
+      const g = c.createRadialGradient(x - rr * 0.42, y - rr * 0.48, rr * 0.12, x, y, rr);
+      g.addColorStop(0, lite); g.addColorStop(0.55, deep); g.addColorStop(1, deep);
       c.beginPath(); c.arc(x, y, rr, 0, 6.29); c.fillStyle = g; c.fill();
-      c.strokeStyle = 'rgba(10,50,80,.5)'; c.lineWidth = 2; c.stroke();
+      c.strokeStyle = 'rgba(8,42,70,.55)'; c.lineWidth = 2; c.stroke();
+      c.beginPath(); c.arc(x, y, rr - 3, Math.PI * 0.15, Math.PI * 0.72);
+      c.strokeStyle = 'rgba(4,30,52,.28)'; c.lineWidth = 5; c.lineCap = 'round'; c.stroke();
     }
-    c.beginPath(); c.arc(x, y, r * 0.86, Math.PI * 1.05, Math.PI * 1.65);
-    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 9; c.lineCap = 'round'; c.stroke();
-    c.beginPath(); c.arc(x, y, r * 0.52, Math.PI * 1.1, Math.PI * 1.55);
-    c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 6; c.stroke();
-    for (let i = 0; i < 900; i++) {
+    c.beginPath(); c.arc(x, y, r * 0.88, Math.PI * 1.08, Math.PI * 1.58);
+    c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 7; c.lineCap = 'round'; c.stroke();
+    for (let i = 0; i < 380; i++) {
       const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * r;
-      c.fillStyle = 'rgba(255,255,255,.18)';
-      c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.2, 0, 6.29); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.13)';
+      c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.1, 0, 6.29); c.fill();
     }
     c.beginPath(); c.arc(x, y, 5, 0, 6.29); c.fillStyle = '#0d5f96'; c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke();
@@ -189,20 +188,16 @@ AC.Render = (() => {
     roundRect(c, AC.HACK.x - 28, AC.CY - 34, 15, 10, 5); c.fill();
     c.fillStyle = 'rgba(255,255,255,.4)';
     for (let i = 0; i < 4; i++) c.fillRect(AC.HACK.x - 24, AC.CY - 20 + i * 14, 8, 4);
-    text(c, 'HOG LINE', AC.HOG_FAR, S.y + 24, 14, 'rgba(160,45,20,.95)', 'center', 900);
-    text(c, 'THE HOUSE', AC.HOUSE.x, S.y + S.h - 16, 14, 'rgba(15,80,125,.9)', 'center', 900);
-    text(c, 'HACK', AC.HACK.x - 4, AC.CY + 66, 13, 'rgba(15,80,125,.85)', 'center', 900);
-    text(c, 'FREE GUARD ZONE', (AC.HOG_FAR + AC.HOUSE.x - AC.HOUSE.r) / 2, S.y + S.h - 16, 12, 'rgba(150,105,10,.8)', 'center', 900);
+    text(c, 'HOG LINE', AC.HOG_FAR, S.y + 22, 12.5, 'rgba(160,45,20,.8)', 'center', 800);
+    text(c, 'HACK', AC.HACK.x - 4, AC.CY + 62, 12, 'rgba(15,80,125,.65)', 'center', 800);
   }
   function drawAurora(c, t, excite) {
     c.save();
     c.globalCompositeOperation = 'lighter';
     const bands = [
-      { col: 'rgba(30,240,185,', amp: 30, y: 30, w: 110, sp: 0.00016, ph: 0, a: 0.5 },
-      { col: 'rgba(70,150,255,', amp: 38, y: 66, w: 140, sp: 0.00011, ph: 2.1, a: 0.42 },
-      { col: 'rgba(200,90,255,', amp: 24, y: 8, w: 80, sp: 0.0002, ph: 4.2, a: 0.4 },
-      { col: 'rgba(30,240,185,', amp: 20, y: 700, w: 80, sp: 0.00013, ph: 1.2, a: 0.3 },
-      { col: 'rgba(255,120,190,', amp: 16, y: 46, w: 52, sp: 0.00024, ph: 5.4, a: 0.28 },
+      { col: 'rgba(30,240,185,', amp: 22, y: 6, w: 92, sp: 0.00016, ph: 0, a: 0.34 },
+      { col: 'rgba(70,150,255,', amp: 28, y: 34, w: 110, sp: 0.00011, ph: 2.1, a: 0.28 },
+      { col: 'rgba(170,90,255,', amp: 16, y: -14, w: 64, sp: 0.0002, ph: 4.2, a: 0.24 },
     ];
     for (const b of bands) {
       for (let layer = 0; layer < 3; layer++) {
@@ -237,24 +232,6 @@ AC.Render = (() => {
       c.restore();
     }
     c.restore();
-    c.save();
-    c.globalCompositeOperation = 'lighter';
-    for (const sideX of [0, AC.W - 44]) {
-      const g = c.createLinearGradient(sideX, 0, sideX + 44, 0);
-      const flip = sideX === 0;
-      g.addColorStop(flip ? 0 : 1, 'rgba(30,240,185,.34)');
-      g.addColorStop(flip ? 1 : 0, 'rgba(30,240,185,0)');
-      c.fillStyle = g;
-      c.beginPath();
-      for (let y = 120; y <= 680; y += 28) {
-        const sway = Math.sin(y * 0.012 + t * 0.0012) * 9;
-        const x = sideX + (flip ? 44 + sway : sway);
-        y === 120 ? c.moveTo(sideX + (flip ? 0 : 44), y) : c.lineTo(x, y);
-      }
-      c.lineTo(sideX + (flip ? 0 : 44), 680);
-      c.closePath(); c.fill();
-    }
-    c.restore();
     for (const st of stars) {
       c.globalAlpha = 0.3 + 0.55 * Math.abs(Math.sin(t * 0.001 + st.tw));
       c.fillStyle = '#dff0ff'; c.beginPath(); c.arc(st.x, st.y, st.r, 0, 6.29); c.fill();
@@ -262,101 +239,90 @@ AC.Render = (() => {
     c.globalAlpha = 1;
   }
   function drawFloodlights(c, t) {
-    const rigs = [[64, 128, 430, 400], [1216, 128, 880, 400], [26, 692, 430, 440], [1254, 692, 880, 440]];
     c.save();
     c.globalCompositeOperation = 'lighter';
-    for (const [x, y, tx, ty] of rigs) {
-      const g = c.createRadialGradient(x, y, 2, x, y, 190);
-      g.addColorStop(0, 'rgba(255,252,225,.5)'); g.addColorStop(1, 'rgba(255,252,225,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, 190, 0, 6.29); c.fill();
-      c.fillStyle = 'rgba(255,250,210,.055)';
-      c.beginPath();
-      c.moveTo(x, y);
-      c.lineTo(tx - 170, ty - 150); c.lineTo(tx + 170, ty + 150);
-      c.closePath(); c.fill();
+    for (const [x, y] of [[180, 120], [640, 104], [1100, 120]]) {
+      const g = c.createRadialGradient(x, y, 2, x, y, 300);
+      g.addColorStop(0, 'rgba(255,252,230,.16)'); g.addColorStop(1, 'rgba(255,252,230,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, 300, 0, 6.29); c.fill();
     }
     c.restore();
-    for (const [x, y] of rigs) {
-      c.save();
-      c.translate(x, y);
-      c.strokeStyle = '#2c4356'; c.lineWidth = 5; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(0, 6); c.lineTo(0, 34); c.stroke();
-      c.fillStyle = '#101f30';
-      roundRect(c, -24, -13, 48, 24, 5); c.fill();
-      c.strokeStyle = 'rgba(190,230,250,.6)'; c.lineWidth = 1.4;
-      roundRect(c, -24, -13, 48, 24, 5); c.stroke();
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
-        const lx = -16 + i * 10.5, ly = -6 + j * 11;
-        const flicker = 0.9 + 0.1 * Math.sin(t * 0.01 + i * 2 + j);
-        c.fillStyle = `rgba(255,252,220,${flicker})`;
-        c.beginPath(); c.arc(lx, ly, 3.6, 0, 6.29); c.fill();
-      }
-      c.restore();
-    }
   }
   function drawCrowd(c, t, excite) {
-    const bounce = 0.7 + excite * 4.2;
+    const bounce = 0.35 + excite * 3.4;
+    c.save();
+    c.globalAlpha = 0.82;
     for (const p of crowd) {
       const y = p.y - Math.abs(Math.sin(t * 0.004 + p.ph)) * bounce;
       c.fillStyle = p.col;
-      c.beginPath(); c.arc(p.x, y + p.r * 0.9, p.r, 0, 6.29); c.fill();
+      c.beginPath(); c.arc(p.x, y + p.r * 0.95, p.r * 0.92, 0, 6.29); c.fill();
       c.fillStyle = p.skin;
-      c.beginPath(); c.arc(p.x, y, p.r * 0.62, 0, 6.29); c.fill();
+      c.globalAlpha = 0.55;
+      c.beginPath(); c.arc(p.x, y, p.r * 0.54, 0, 6.29); c.fill();
+      c.globalAlpha = 0.82;
     }
-    if (excite > 0.25) {
-      c.save();
-      c.globalAlpha = Math.min(0.85, excite);
-      for (let i = 0; i < 26; i++) {
-        const x = 70 + ((i * 173) % 1140), y = 118 + ((i * 37) % 26);
-        const wave = Math.sin(t * 0.012 + i * 1.7) * 6;
-        c.strokeStyle = CROWD_COLS[i % CROWD_COLS.length];
-        c.lineWidth = 3; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(x, y + 8); c.lineTo(x + wave, y - 8); c.stroke();
-      }
-      c.restore();
-    }
+    c.restore();
   }
   function drawStone(c, s, opts) {
     opts = opts || {};
     const team = AC.TEAMS[s.team];
     c.save();
     c.translate(s.x, s.y);
-    if (opts.ghost) c.globalAlpha = 0.6;
-    c.beginPath(); c.ellipse(5, 9, RV * 1.02, RV * 0.9, 0, 0, 6.29);
-    c.fillStyle = 'rgba(8,38,62,.42)'; c.fill();
-    c.beginPath(); c.ellipse(2, 5, RV * 0.94, RV * 0.84, 0, 0, 6.29);
-    c.fillStyle = 'rgba(8,38,62,.25)'; c.fill();
-    const g = c.createRadialGradient(-RV * 0.42, -RV * 0.48, RV * 0.16, 0, 0, RV);
-    g.addColorStop(0, '#c3d5df'); g.addColorStop(0.42, '#71899a'); g.addColorStop(0.78, '#435a6a'); g.addColorStop(1, '#263845');
+    if (opts.ghost) c.globalAlpha = 0.55;
+    const refl = c.createRadialGradient(0, RV * 0.9, 2, 0, RV * 0.9, RV * 1.5);
+    refl.addColorStop(0, team.glow); refl.addColorStop(1, 'rgba(255,255,255,0)');
+    c.save();
+    c.globalAlpha *= 0.34;
+    c.fillStyle = refl;
+    c.beginPath(); c.ellipse(0, RV * 0.95, RV * 1.35, RV * 0.62, 0, 0, 6.29); c.fill();
+    c.restore();
+    c.beginPath(); c.ellipse(4, 8, RV * 1.0, RV * 0.88, 0, 0, 6.29);
+    c.fillStyle = 'rgba(8,38,62,.4)'; c.fill();
+    const g = c.createRadialGradient(-RV * 0.45, -RV * 0.52, RV * 0.14, 0, 0, RV);
+    g.addColorStop(0, '#d7e4ec'); g.addColorStop(0.34, '#8ba3b4');
+    g.addColorStop(0.72, '#4c6577'); g.addColorStop(0.92, '#2c4252'); g.addColorStop(1, '#1d303e');
     c.beginPath(); c.arc(0, 0, RV, 0, 6.29); c.fillStyle = g; c.fill();
-    c.strokeStyle = 'rgba(10,30,45,.85)'; c.lineWidth = 1.8; c.stroke();
+    c.strokeStyle = 'rgba(10,30,45,.9)'; c.lineWidth = 1.8; c.stroke();
     c.save();
     c.beginPath(); c.arc(0, 0, RV, 0, 6.29); c.clip();
-    for (let i = 0; i < 44; i++) {
-      const a = i * 2.399 + s.angle, d = RV * (0.2 + ((i * 37) % 76) / 100);
-      c.fillStyle = i % 3 ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.26)';
-      c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, 1.5, 0, 6.29); c.fill();
+    for (let i = 0; i < 60; i++) {
+      const a = i * 2.399 + s.angle, d = RV * (0.16 + ((i * 37) % 80) / 100);
+      c.fillStyle = i % 3 ? 'rgba(255,255,255,.2)' : 'rgba(6,20,32,.3)';
+      c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, i % 5 ? 1.2 : 1.9, 0, 6.29); c.fill();
     }
     const sheen = c.createLinearGradient(-RV, -RV, RV, RV);
-    sheen.addColorStop(0, 'rgba(255,255,255,.30)'); sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
-    sheen.addColorStop(1, 'rgba(0,20,40,.22)');
+    sheen.addColorStop(0, 'rgba(255,255,255,.36)'); sheen.addColorStop(0.42, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(0,20,40,.26)');
     c.fillStyle = sheen; c.fillRect(-RV, -RV, RV * 2, RV * 2);
+    c.beginPath(); c.arc(0, 0, RV * 0.97, Math.PI * 1.05, Math.PI * 1.62);
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.6; c.lineCap = 'round'; c.stroke();
     c.restore();
-    c.beginPath(); c.arc(0, 0, RV * 0.88, 0, 6.29);
-    c.strokeStyle = team.color; c.lineWidth = 3.4; c.stroke();
-    c.beginPath(); c.arc(0, 0, RV * 0.78, 0, 6.29);
-    c.strokeStyle = 'rgba(240,250,255,.55)'; c.lineWidth = 1.8; c.stroke();
+    c.beginPath(); c.arc(0, 0, RV * 0.8, 0, 6.29);
+    c.strokeStyle = 'rgba(16,42,60,.55)'; c.lineWidth = 2.2; c.stroke();
     c.rotate(s.angle);
-    const hg = c.createRadialGradient(-4, -5, 2, 0, 0, RV * 0.64);
-    hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.28, team.color); hg.addColorStop(1, team.dark);
-    c.beginPath(); c.arc(0, 0, RV * 0.64, 0, 6.29); c.fillStyle = hg; c.fill();
+    const hg = c.createRadialGradient(-4, -6, 2, 0, 0, RV * 0.58);
+    hg.addColorStop(0, '#ffffff'); hg.addColorStop(0.3, team.color); hg.addColorStop(1, team.dark);
+    c.save();
+    c.shadowColor = 'rgba(4,24,40,.55)'; c.shadowBlur = 5; c.shadowOffsetY = 3;
+    c.beginPath(); c.arc(0, 0, RV * 0.58, 0, 6.29); c.fillStyle = hg; c.fill();
+    c.restore();
     c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 2; c.stroke();
-    c.fillStyle = team.dark;
-    roundRect(c, -RV * 0.56, -4.2, RV * 1.12, 8.4, 4.2); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.65)';
-    roundRect(c, -RV * 0.56, -4.2, RV * 1.12, 3, 1.5); c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(-RV * 0.34, -RV * 0.36, 3.2, 0, 6.29); c.fill();
+    c.fillStyle = 'rgba(10,30,45,.85)';
+    c.beginPath(); c.arc(-RV * 0.34, 0, 3.4, 0, 6.29); c.fill();
+    c.beginPath(); c.arc(RV * 0.34, 0, 3.4, 0, 6.29); c.fill();
+    const bar = c.createLinearGradient(0, -6, 0, 6);
+    bar.addColorStop(0, '#f4fbff'); bar.addColorStop(0.38, team.color); bar.addColorStop(1, team.dark);
+    c.save();
+    c.shadowColor = 'rgba(4,24,40,.6)'; c.shadowBlur = 4; c.shadowOffsetY = 2.5;
+    c.fillStyle = bar;
+    roundRect(c, -RV * 0.5, -5, RV, 10, 5); c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2;
+    roundRect(c, -RV * 0.5, -5, RV, 10, 5); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.9)';
+    c.beginPath(); c.arc(0, 0, 2.6, 0, 6.29); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.95)';
+    c.beginPath(); c.ellipse(-RV * 0.4, -RV * 0.46, 4.6, 2.7, -0.7, 0, 6.29); c.fill();
     c.restore();
     if (opts.ring) {
       c.save();
@@ -366,32 +332,61 @@ AC.Render = (() => {
       c.restore();
     }
   }
+  function drawSpeedStreaks(c, stones) {
+    c.save();
+    c.lineCap = 'round';
+    for (const s of stones) {
+      const v = AC.Physics.speed(s);
+      if (v < 150) continue;
+      const ux = s.vx / v, uy = s.vy / v;
+      const len = Math.min(150, v * 0.34);
+      for (let i = -2; i <= 2; i++) {
+        const off = i * 9;
+        const x0 = s.x - ux * RV * 0.9 - uy * off;
+        const y0 = s.y - uy * RV * 0.9 + ux * off;
+        const g = c.createLinearGradient(x0, y0, x0 - ux * len, y0 - uy * len);
+        g.addColorStop(0, `rgba(255,255,255,${0.34 * (1 - Math.abs(i) / 3)})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        c.strokeStyle = g;
+        c.lineWidth = 3.2 - Math.abs(i) * 0.7;
+        c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 - ux * len, y0 - uy * len); c.stroke();
+      }
+      if (s.swept > 0.05) {
+        const g = c.createRadialGradient(s.x, s.y, 4, s.x, s.y, RV * 2.6);
+        g.addColorStop(0, `rgba(126,232,250,${0.4 * s.swept})`);
+        g.addColorStop(1, 'rgba(126,232,250,0)');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(s.x, s.y, RV * 2.6, 0, 6.29); c.fill();
+      }
+    }
+    c.restore();
+  }
   function drawTrail(c, trail, now) {
     if (!trail.length) return;
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
     const passes = [
-      [40, (a) => `rgba(40,200,255,${a * 0.5})`],
-      [27, (a) => `rgba(140,240,255,${a * 0.85})`],
-      [13, (a) => `rgba(255,255,255,${a})`],
+      [24, (a) => `rgba(90,200,240,${a * 0.42})`],
+      [15, (a) => `rgba(200,242,255,${a * 0.75})`],
+      [7, (a) => `rgba(255,255,255,${a})`],
     ];
     for (const [width, col] of passes) {
       for (let i = 1; i < trail.length; i++) {
         const a = trail[i - 1], b = trail[i];
         const age = (now - b.t) / 9000;
         if (age > 1 || b.brk) continue;
-        const alpha = (1 - age) * 0.34 * (0.35 + b.power * 0.65);
+        const alpha = (1 - age) * 0.4 * (0.3 + b.power * 0.7);
         c.strokeStyle = col(alpha);
-        c.lineWidth = width * (0.55 + b.power * 0.55);
+        c.lineWidth = width * (0.5 + b.power * 0.6);
         c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       }
     }
-    for (let i = 2; i < trail.length; i += 3) {
+    for (let i = 2; i < trail.length; i += 2) {
       const b = trail[i], age = (now - b.t) / 9000;
       if (age > 1 || b.brk) continue;
-      c.fillStyle = `rgba(255,255,255,${(1 - age) * 0.8})`;
+      c.fillStyle = `rgba(255,255,255,${(1 - age) * 0.85})`;
       c.beginPath();
-      c.arc(b.x + Math.sin(i * 7.3) * 11, b.y + Math.cos(i * 5.1) * 11, 1.9, 0, 6.29);
+      c.arc(b.x + Math.sin(i * 7.3) * 8, b.y + Math.cos(i * 5.1) * 8, 1.5, 0, 6.29);
       c.fill();
     }
     c.restore();
@@ -399,24 +394,32 @@ AC.Render = (() => {
   function drawBroom(c, x, y, angle, power, teamColor) {
     c.save();
     c.translate(x, y); c.rotate(angle);
-    c.strokeStyle = 'rgba(8,38,62,.35)'; c.lineWidth = 7; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-4, 7); c.lineTo(-88, -26); c.stroke();
-    c.strokeStyle = '#8a5527'; c.lineWidth = 5.5;
-    c.beginPath(); c.moveTo(-6, 0); c.lineTo(-92, -38); c.stroke();
-    c.strokeStyle = 'rgba(255,224,175,.65)'; c.lineWidth = 1.8;
-    c.beginPath(); c.moveTo(-6, -2); c.lineTo(-92, -40); c.stroke();
-    c.fillStyle = '#1c2b38';
-    roundRect(c, -12, -31, 24, 62, 8); c.fill();
-    c.fillStyle = teamColor;
-    roundRect(c, -10, -29, 20, 58, 7); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.6;
-    roundRect(c, -10, -29, 20, 58, 7); c.stroke();
-    text(c, 'AC', 0, 0, 13, '#ffffff', 'center', 900);
-    c.strokeStyle = 'rgba(245,252,255,.95)'; c.lineWidth = 1.8;
-    const splay = 5 + power * 12;
-    for (let i = -5; i <= 5; i++) {
-      c.beginPath(); c.moveTo(9, i * 5.6);
-      c.lineTo(9 + splay + (i % 2) * 4, i * 5.6 + i * power * 2); c.stroke();
+    c.strokeStyle = 'rgba(8,38,62,.3)'; c.lineWidth = 8; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-2, 9); c.lineTo(-94, -50); c.stroke();
+    const shaft = c.createLinearGradient(-94, -50, 0, 0);
+    shaft.addColorStop(0, '#5a3a1e'); shaft.addColorStop(0.6, '#9a6836'); shaft.addColorStop(1, '#c08b4a');
+    c.strokeStyle = shaft; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(-4, 0); c.lineTo(-94, -54); c.stroke();
+    c.strokeStyle = 'rgba(255,232,190,.7)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-4, -2.4); c.lineTo(-92, -55); c.stroke();
+    c.fillStyle = '#2a1c10';
+    c.beginPath(); c.arc(-94, -54, 5, 0, 6.29); c.fill();
+    c.save();
+    c.shadowColor = 'rgba(4,24,40,.5)'; c.shadowBlur = 7; c.shadowOffsetY = 4;
+    const pad = c.createLinearGradient(-13, 0, 13, 0);
+    pad.addColorStop(0, '#12222f'); pad.addColorStop(0.45, teamColor); pad.addColorStop(1, '#12222f');
+    c.fillStyle = pad;
+    roundRect(c, -13, -34, 26, 68, 9); c.fill();
+    c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.92)'; c.lineWidth = 1.8;
+    roundRect(c, -13, -34, 26, 68, 9); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.28)';
+    roundRect(c, -10, -31, 7, 62, 4); c.fill();
+    c.strokeStyle = 'rgba(245,252,255,.95)'; c.lineWidth = 1.7;
+    const splay = 6 + power * 13;
+    for (let i = -6; i <= 6; i++) {
+      c.beginPath(); c.moveTo(12, i * 5);
+      c.lineTo(12 + splay + (i % 2) * 4, i * 5 + i * power * 1.8); c.stroke();
     }
     c.restore();
   }
@@ -447,9 +450,8 @@ AC.Render = (() => {
     roundRect(c, 38, 14, 1204, 96, 15); c.stroke();
     c.fillStyle = '#0fbfae'; c.fillRect(38, 14, 8, 96);
     c.fillStyle = '#f0643c'; c.fillRect(1234, 14, 8, 96);
-    text(c, 'AURORA CURLING', 62, 40, 27, '#eaf7ff', 'left', 900);
-    text(c, '★ AURORA CUP ★', 324, 40, 15, '#ffd94d', 'left', 900);
-    text(c, modeLabel(game), 62, 66, 14, '#8fd8ce', 'left', 800);
+    text(c, 'AURORA CURLING', 62, 41, 29, '#f2faff', 'left', 900);
+    text(c, modeLabel(game), 62, 68, 13.5, '#8fd8ce', 'left', 800);
     const inChallenge = game.mode === 'challenge' || game.mode === 'daily';
     const endLabel = inChallenge ? (game.mode === 'daily' ? 'DAILY SHEET' : `CHALLENGE ${(game.challengeIndex || 0) + 1}/4`)
       : game.end > AC.ENDS ? `EXTRA END ${game.end - AC.ENDS}` : `END ${Math.min(game.end, AC.ENDS)} / ${AC.ENDS}`;
@@ -465,11 +467,7 @@ AC.Render = (() => {
         368, 92, 14, steal ? '#ffd94d' : '#9fc6dd', 'left', 900);
     }
     if (game.thrownInEnd < AC.FGZ_STONES && ['aim', 'aiThink', 'sliding', 'title'].includes(game.state))
-      text(c, `FGZ ON · ${AC.FGZ_STONES - game.thrownInEnd} LEFT`, 432, 66, 13, '#ffd94d', 'left', 900);
-    const pulse = 0.55 + 0.45 * Math.sin(now * 0.006);
-    c.fillStyle = `rgba(255,70,70,${pulse})`;
-    c.beginPath(); c.arc(1186, 34, 6, 0, 6.29); c.fill();
-    text(c, 'LIVE', 1198, 34, 13, '#ff9a7a', 'left', 900);
+      text(c, `🛡 FGZ · ${AC.FGZ_STONES - game.thrownInEnd} LEFT`, 545, 68, 12.5, '#ffd94d', 'right', 800);
     const gx = 560, gw = 52, gy = 32, rh = 30;
     const cols = Math.max(AC.ENDS, game.endScores[0].length);
     text(c, 'END', gx + 8, gy, 12, '#9fc6dd', 'left', 800);
@@ -528,8 +526,8 @@ AC.Render = (() => {
     c.moveTo(AC.HOUSE.x - AC.HOUSE.r, S.y + 6); c.lineTo(AC.HOUSE.x - AC.HOUSE.r, S.y + S.h - 6);
     c.stroke(); c.setLineDash([]);
     c.restore();
-    text(c, `🛡 FREE GUARD ZONE · ${AC.FGZ_STONES - game.thrownInEnd} PROTECTED`,
-      (AC.HOG_FAR + AC.HOUSE.x - AC.HOUSE.r) / 2, S.y + 44, 13.5, 'rgba(140,95,5,.98)', 'center', 900);
+    text(c, '🛡 FREE GUARD ZONE',
+      (AC.HOG_FAR + AC.HOUSE.x - AC.HOUSE.r) / 2, S.y + S.h - 18, 12, 'rgba(140,95,5,.85)', 'center', 800);
     for (const s of game.stones) {
       if (s.team === game.turn || !AC.inFreeGuardZone(s)) continue;
       c.save();
@@ -642,11 +640,12 @@ AC.Render = (() => {
     else { g.addColorStop(0, hover ? 'rgba(80,135,185,.97)' : 'rgba(42,82,124,.97)'); g.addColorStop(1, 'rgba(24,52,84,.97)'); }
     c.fillStyle = g; roundRect(c, b.x, b.y, b.w, b.h, 13); c.fill();
     c.shadowBlur = 0; c.shadowOffsetY = 0;
-    c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.4;
+    c.strokeStyle = hover ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.45)'; c.lineWidth = hover ? 2 : 1.3;
     roundRect(c, b.x, b.y, b.w, b.h, 13); c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.22)';
-    roundRect(c, b.x + 3, b.y + 3, b.w - 6, b.h * 0.42, 10); c.fill();
-    text(c, b.label, b.x + b.w / 2, b.y + b.h / 2 + (b.sub ? -8 : 1), b.small ? 14 : 18, b.gold ? '#3a2a00' : '#ffffff', 'center', 900);
+    c.fillStyle = 'rgba(255,255,255,.16)';
+    roundRect(c, b.x + 3, b.y + 3, b.w - 6, b.h * 0.4, 10); c.fill();
+    text(c, b.label, b.x + b.w / 2, b.y + b.h / 2 + (b.sub ? -8 : 1),
+      b.hero ? 23 : b.small ? 13.5 : 17, b.gold ? '#3a2a00' : '#ffffff', 'center', 900);
     if (b.sub) text(c, b.sub, b.x + b.w / 2, b.y + b.h - 11, 11.5, b.gold ? 'rgba(58,42,0,.8)' : 'rgba(220,245,255,.85)', 'center', 700);
     c.restore();
   }
@@ -656,18 +655,40 @@ AC.Render = (() => {
       button(c, b, mouse.x >= b.x && mouse.x <= b.x + b.w && mouse.y >= b.y && mouse.y <= b.y + b.h);
     }
   }
+  function projectedLabel(game, sim) {
+    if (sim.stone.out) return 'PROJECTED · OUT';
+    const d = AC.dist(sim.stone.x, sim.stone.y, AC.HOUSE.x, AC.HOUSE.y);
+    const sc = AC.Physics.scoring(sim.stones);
+    if (sc.shot && sc.shot.team === game.turn && d <= AC.HOUSE.r + R)
+      return `PROJECTED · SHOT STONE · ${AC.metres(d)}m`;
+    if (d <= AC.HOUSE.r + R) return `PROJECTED · IN THE HOUSE · ${AC.metres(d)}m`;
+    if (AC.inFreeGuardZone(sim.stone)) return 'PROJECTED · GUARD UP 🛡';
+    if (sim.stone.x + R < AC.HOG_FAR) return 'PROJECTED · SHORT OF HOG';
+    return 'PROJECTED · IN PLAY';
+  }
   function drawAim(c, game, mouse) {
     const aim = game.aim;
     const sim = AC.Physics.simulate(game.stones, game.turn, aim.angle, aim.power, aim.spin, null);
+    game.projected = projectedLabel(game, sim);
     c.save();
+    c.lineCap = 'round';
+    c.beginPath();
+    sim.path.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
+    c.strokeStyle = 'rgba(255,190,60,.28)'; c.lineWidth = 7; c.stroke();
+    const flow = (performance.now() * 0.045) % 4;
     for (let i = 2; i < sim.path.length; i += 2) {
       const p = sim.path[i], f = i / sim.path.length;
-      c.beginPath(); c.arc(p.x, p.y, 4.2 - f * 1.8, 0, 6.29);
-      c.fillStyle = `rgba(255,217,77,${0.92 - f * 0.45})`; c.fill();
-      c.strokeStyle = 'rgba(120,80,0,.35)'; c.lineWidth = 0.8; c.stroke();
+      const pulse = 0.72 + 0.28 * Math.sin(flow * 1.57 - i * 0.55);
+      c.beginPath(); c.arc(p.x, p.y, (4.4 - f * 1.7) * pulse, 0, 6.29);
+      c.fillStyle = `rgba(255,205,70,${0.95 - f * 0.4})`; c.fill();
+      c.strokeStyle = 'rgba(120,80,0,.4)'; c.lineWidth = 0.8; c.stroke();
     }
-    if (!sim.stone.out) drawStone(c, { ...sim.stone, angle: 0.6 }, { ghost: true });
-    else text(c, '✕ OUT', AC.clamp(sim.stone.x, 120, 1180), AC.clamp(sim.stone.y, 210, 630), 18, '#ff7a5c', 'center', 900);
+    if (!sim.stone.out) {
+      drawStone(c, { ...sim.stone, angle: 0.6 }, { ghost: true });
+      const ringR = RV + 6 + Math.sin(performance.now() * 0.006) * 2.5;
+      c.beginPath(); c.arc(sim.stone.x, sim.stone.y, ringR, 0, 6.29);
+      c.strokeStyle = 'rgba(255,190,60,.9)'; c.lineWidth = 2.6; c.stroke();
+    } else text(c, '✕ OUT', AC.clamp(sim.stone.x, 120, 1180), AC.clamp(sim.stone.y, 210, 630), 18, '#ff7a5c', 'center', 900);
     const swept = AC.Physics.simulate(game.stones, game.turn, aim.angle, aim.power, aim.spin, () => true);
     c.strokeStyle = 'rgba(20,150,205,.85)'; c.lineWidth = 2.8; c.setLineDash([8, 7]);
     c.beginPath();
@@ -729,22 +750,43 @@ AC.Render = (() => {
     text(c, aim.spin === 0 ? 'STRAIGHT' : (aim.spin > 0 ? 'CURLS DOWN ↷' : 'CURLS UP ↶'),
       mx + mw, my + 27, 12, '#d9c6ff', 'right', 900);
     c.restore();
+    if (game.projected) {
+      c.save();
+      c.font = '900 14px system-ui, sans-serif';
+      const w = c.measureText(game.projected).width + 36;
+      c.fillStyle = 'rgba(6,20,38,.88)';
+      roundRect(c, 640 - w / 2, 196, w, 32, 16); c.fill();
+      c.strokeStyle = 'rgba(255,205,70,.75)'; c.lineWidth = 1.5;
+      roundRect(c, 640 - w / 2, 196, w, 32, 16); c.stroke();
+      text(c, game.projected, 640, 213, 14, '#ffe9a8', 'center', 900);
+      c.restore();
+    }
   }
   function drawTitleHud(c, game, mouse) {
     c.save();
-    c.fillStyle = 'rgba(6,20,38,.78)';
-    roundRect(c, 38, 676, 1204, 112, 16); c.fill();
-    c.strokeStyle = 'rgba(255,217,77,.45)'; c.lineWidth = 1.5;
-    roundRect(c, 38, 676, 1204, 112, 16); c.stroke();
+    const shade = c.createLinearGradient(0, 640, 0, 800);
+    shade.addColorStop(0, 'rgba(3,10,24,0)'); shade.addColorStop(0.35, 'rgba(3,10,24,.72)');
+    shade.addColorStop(1, 'rgba(3,10,24,.94)');
+    c.fillStyle = shade; c.fillRect(0, 640, AC.W, 160);
     const prog = game.progress || { unlocked: 0, trophies: 0 };
     const ladder = AC.OPPONENTS.map((o, i) => {
       const mark = i < prog.unlocked ? '✓' : i === prog.unlocked ? '▶' : '🔒';
       return `${mark} ${o.name}`;
-    }).join('   →   ');
-    text(c, `🏆 CHAMPIONSHIP LADDER:  ${ladder}${prog.trophies ? `   ·   TROPHIES ×${prog.trophies}` : ''}`,
-      640, 692, 14.5, '#ffd94d', 'center', 900);
+    }).join('  →  ');
+    text(c, `🏆 CUP LADDER  ${ladder}${prog.trophies ? `   ·   TROPHIES ×${prog.trophies}` : ''}`,
+      640, 688, 13.5, 'rgba(255,217,77,.92)', 'center', 800);
     c.restore();
     drawButtons(c, game, mouse);
+  }
+  function drawHeroTitle(c, game, now) {
+    if (game.state !== 'title' || game.tutorial) return;
+    c.save();
+    c.shadowColor = 'rgba(3,20,38,.65)'; c.shadowBlur = 18; c.shadowOffsetY = 3;
+    text(c, 'AURORA', 84, 238, 54, '#0a2c44', 'left', 900);
+    text(c, 'CURLING', 84, 288, 54, '#0a7a68', 'left', 900);
+    c.shadowBlur = 8;
+    text(c, 'Draw. Sweep. Steal the end.', 86, 326, 17, '#14506e', 'left', 800);
+    c.restore();
   }
   function drawChallengesHud(c, game, mouse) {
     panel(c, 56, 188, 520, 462);
@@ -905,7 +947,9 @@ AC.Render = (() => {
       ? game.replay.frames[Math.min(game.replay.frames.length - 1, Math.floor(game.replay.idx))]
       : null;
     c.save();
-    c.translate(640, 416);
+    const shake = game.shakeUntil && now < game.shakeUntil
+      ? (game.shakeUntil - now) / 260 * (game.shakeAmp || 4) : 0;
+    c.translate(640 + (Math.random() - 0.5) * shake * 2, 416 + (Math.random() - 0.5) * shake * 2);
     c.scale(cam.zoom, cam.zoom);
     c.translate(-cam.x, -cam.y);
     c.drawImage(iceCanvas, 0, 0);
@@ -919,6 +963,7 @@ AC.Render = (() => {
     const counting = new Set(sc.counting.map(s => s.id));
     const sorted = [...shownStones].filter(s => !s.out)
       .sort((a, b) => (AC.Physics.speed(a) > 0) - (AC.Physics.speed(b) > 0));
+    drawSpeedStreaks(c, sorted);
     for (const s of sorted)
       drawStone(c, s, counting.has(s.id) ? { ring: now * 0.004, ringColor: AC.TEAMS[s.team].color } : {});
     if (!frame) { drawRankBadges(c, game); drawMeasurement(c, game); }
@@ -957,6 +1002,7 @@ AC.Render = (() => {
     }
     if (!frame) drawHouseCam(c, game);
     drawScoreboard(c, game, now);
+    drawHeroTitle(c, game, now);
     drawObjective(c, game);
     drawPips(c, game);
     if (game.state === 'title' && !game.tutorial) drawTitleHud(c, game, mouse);

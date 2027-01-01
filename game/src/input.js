@@ -84,7 +84,7 @@ AC.Input = (() => {
         else if (k === 'arrowright') game.aim.angle = AC.clamp(game.aim.angle + 0.006, -0.21, 0.21);
         else if (k === ' ') { e.preventDefault(); hooks.onDeliver(); }
       } else if (game.state === 'endScore' && (k === ' ' || k === 'enter')) { e.preventDefault(); hooks.onContinue(); }
-      else if (game.state === 'title' && k === 'enter') hooks.onButton('championship');
+      else if (game.state === 'title' && k === 'enter') hooks.onButton('play-ai');
       else if (game.state === 'matchEnd' && k === 'enter') hooks.onButton('again');
       else if (game.state === 'challengeEnd' && k === 'enter') hooks.onButton('chal-retry');
     });

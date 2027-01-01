@@ -67,8 +67,8 @@
   function celebrate(x, y, big) {
     game.excite = 1;
     AC.Audio.cheer(big);
-    const cols = ['#ffd94d', '#0fbfae', '#f0643c', '#7ee8fa', '#ff8fab', '#b78cff'];
-    const n = big ? 130 : 60;
+    const cols = ['#ffd94d', '#2fe6c8', '#7ee8fa', '#eaf7ff', '#f0643c'];
+    const n = big ? 90 : 42;
     for (let i = 0; i < n; i++) {
       const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
       const v = 130 + Math.random() * 260;
@@ -93,20 +93,22 @@
       const startRound = game.progress.unlocked >= 3 ? 0 : game.progress.unlocked;
       const opp = AC.OPPONENTS[startRound];
       game.buttons = [
-        { id: 'championship', label: `🏆 CHAMPIONSHIP · R${startRound + 1} vs ${opp.name}`,
-          sub: opp.title, x: 56, y: 706, w: 404, h: 42, gold: true },
-        { id: 'play-ai', label: '▶ PLAY vs EMBER AI', x: 472, y: 706, w: 244, h: 42, primary: true },
-        { id: 'play-2p', label: '2 PLAYERS', x: 728, y: 706, w: 244, h: 42 },
-        { id: 'challenges', label: '🎯 SKILL CHALLENGES', x: 984, y: 706, w: 240, h: 42 },
-        { id: 'daily', label: `📅 DAILY · ${AC.todayKey()}`, x: 56, y: 754, w: 300, h: 32, small: true },
-        { id: 'tutorial', label: '🎓 TUTORIAL', x: 368, y: 754, w: 220, h: 32, small: true },
+        { id: 'play-ai', label: '▶  PLAY', sub: 'quick match vs Ember AI · Enter',
+          x: 56, y: 704, w: 300, h: 54, primary: true, hero: true },
+        { id: 'championship', label: `🏆 CHAMPIONSHIP · R${startRound + 1}`,
+          sub: `vs ${opp.name} — ${opp.title}`, x: 368, y: 704, w: 348, h: 54, gold: true },
+        { id: 'challenges', label: '🎯 SKILL CHALLENGES', sub: 'four one-stone tests ★★★',
+          x: 728, y: 704, w: 246, h: 54 },
+        { id: 'daily', label: '📅 DAILY', sub: AC.todayKey(), x: 986, y: 704, w: 238, h: 54 },
+        { id: 'play-2p', label: '2 PLAYERS', x: 56, y: 766, w: 180, h: 28, small: true },
+        { id: 'tutorial', label: '🎓 TUTORIAL', x: 246, y: 766, w: 180, h: 28, small: true },
       ];
       ['club', 'pro', 'master'].forEach((d, i) => {
         game.buttons.push({ id: 'diff-' + d, small: true,
           label: (game.difficulty === d ? '● ' : '') + AC.DIFFICULTIES[d].label,
-          x: 600 + i * 118, y: 754, w: 108, h: 32, primary: game.difficulty === d });
+          x: 620 + i * 118, y: 766, w: 108, h: 28, primary: game.difficulty === d });
       });
-      game.buttons.push({ id: 'help', label: 'HOW TO PLAY (H)', x: 968, y: 754, w: 256, h: 32, small: true });
+      game.buttons.push({ id: 'help', label: 'HOW TO PLAY (H)', x: 986, y: 766, w: 238, h: 28, small: true });
     }
     else if (game.state === 'challenges') {
       game.buttons = AC.CHALLENGES.map((ch, i) => {
@@ -198,6 +200,11 @@
     if (isHumanTurn()) {
       game.state = 'aim';
       announce(`${game.turn === 1 ? game.oppName : 'AURORA'} to throw. Aim with the mouse or drag, then deliver.`);
+      if (!game.called && game.mode !== 'challenge' && game.mode !== 'daily') {
+        const sc = P.scoring(game.stones);
+        const oppCounting = sc.team !== -1 && sc.team !== game.turn;
+        callShot(oppCounting && game.thrownInEnd >= AC.FGZ_STONES ? 'takeout' : 'draw', true);
+      }
     } else {
       game.state = 'aiThink';
       game.aiTimer = 0.9 + Math.random() * 0.7;
@@ -225,7 +232,7 @@
     }
     return best;
   }
-  function callShot(kind) {
+  function callShot(kind, silent) {
     if (game.state !== 'aim') return;
     const sc = P.scoring(game.stones);
     const oppShot = sc.team !== -1 && sc.team !== game.turn ? sc.shot : null;
@@ -243,9 +250,11 @@
     const best = searchAim(tx, ty, arrive, kind, oppShot ? oppShot.id : null);
     game.aim = { angle: best.angle, power: best.power, spin: best.spin };
     game.called = { kind, tx, ty, targetId: oppShot ? oppShot.id : null };
-    game.stats.called++;
-    AC.Audio.ui();
-    banner(`Called: ${kind.toUpperCase()} — fine-tune, then deliver`, 1800);
+    if (!silent) {
+      game.stats.called++;
+      AC.Audio.ui();
+      banner(`Called: ${kind.toUpperCase()} — fine-tune, then deliver`, 1800);
+    }
     setButtons();
   }
   AC.callShot = callShot;
@@ -414,6 +423,8 @@
     game.state = 'sliding';
     game.sweepPower = 0;
     game.trail.push({ x: s.x, y: s.y, t: performance.now(), power: 0, brk: true });
+    spray(s.x - Math.cos(angle) * 18, s.y - Math.sin(angle) * 18, 22, '#eaf7ff', 130);
+    game.rings.push({ x: s.x, y: s.y, t: performance.now(), color: AC.TEAMS[game.turn].color });
     AC.Audio.unlock(); AC.Audio.release();
     setButtons();
   }
@@ -683,6 +694,10 @@
           if (strength > 0.34 && game.state === 'sliding' && game.timeScale <= 2) {
             game.slowmoUntil = performance.now() + 520;
             game.excite = Math.max(game.excite, 0.45 + strength * 0.5);
+          }
+          if (strength > 0.22 && game.timeScale <= 2) {
+            game.shakeUntil = performance.now() + 260;
+            game.shakeAmp = 2 + strength * 6;
           }
         });
       }
